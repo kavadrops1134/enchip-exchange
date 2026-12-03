@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load kf %}
+{% block body %}
+<div class="auth">
+  <section class="auth-art">
+    <a class="brand" href="{% url 'accounts:login' %}">{% chip_svg 'royal' 1 38 %}<span><b>King Flip</b><small>Collectibles exchange</small></span></a>
+    <div class="stack" style="gap:18px"><div class="eyebrow">Private collectors' club</div><h1>Rare chips, <em>clear</em> ownership.</h1><p class="muted" style="max-width:46ch;font-size:15px">Collect themed digital poker chips by edition and rarity, keep them in cases and private vaults, and trade with every fee shown before you sign.</p></div>
+    <div class="chipfan" aria-hidden="true">
+      {% chip_svg 'diamond' 500 170 'chip fan1' %}{% chip_svg 'royal' 100 170 'chip fan2' %}{% chip_svg 'gold' 50 170 'chip fan3' %}{% chip_svg 'cyber' 1000 170 'chip fan4' %}
+    </div>
+  </section>
+  <section class="auth-form"><div class="auth-card">
+    {% include "_messages.html" %}
+    {% block form %}{% endblock %}
+  </div></section>
+</div>
+{% endblock %}

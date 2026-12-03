@@ -1,0 +1,12 @@
+{% extends "auth_base.html" %}
+{% block title %}Two-factor · King Flip{% endblock %}
+{% block form %}
+<div><div class="eyebrow">Two-factor · {{ tag }}</div><h2 style="margin-top:6px;font-size:28px">Confirm it's you</h2></div>
+<form method="post" class="stack" novalidate>
+  {% csrf_token %}
+  {% include "_field.html" with field=form.token %}
+  <button class="btn gold" type="submit">Sign in</button>
+</form>
+<div class="note">Lost your device? Enter one of your recovery codes instead, like <span class="mono">abcd-efgh</span>. Each code works once.</div>
+<p class="muted" style="font-size:13px"><a href="{% url 'accounts:login' %}">Start over</a></p>
+{% endblock %}

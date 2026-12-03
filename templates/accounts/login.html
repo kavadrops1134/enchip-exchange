@@ -1,0 +1,14 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign in · King Flip{% endblock %}
+{% block form %}
+<div><div class="eyebrow">Members</div><h2 style="margin-top:6px;font-size:28px">Sign in</h2></div>
+<form method="post" class="stack" novalidate>
+  {% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="err" role="alert">{{ e }}</div>{% endfor %}
+  {% include "_field.html" with field=form.collector_tag %}
+  {% include "_field.html" with field=form.password %}
+  <button class="btn gold" type="submit">Continue</button>
+</form>
+<div class="note">After your password, you'll confirm with your authenticator app or a recovery code. Sessions end after {{ session_idle_minutes }} minutes of inactivity.</div>
+<p class="muted" style="font-size:13px">New collector? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+{% endblock %}

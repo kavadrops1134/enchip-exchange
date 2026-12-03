@@ -1,0 +1,35 @@
+/* Additions for the Django app on top of the Phase 1 prototype stylesheet (kingflip.css). */
+.chip .chip-units{font-family:var(--f-body)}
+.chipfan .fan1{left:0;top:40px;transform:rotate(-18deg)}
+.chipfan .fan2{left:110px;top:0;transform:rotate(-4deg)}
+.chipfan .fan3{left:230px;top:50px;transform:rotate(12deg)}
+.chipfan .fan4{left:340px;top:6px;transform:rotate(24deg)}
+@media (max-width:900px){.chipfan .fan2{left:80px}.chipfan .fan3{left:160px}.chipfan .fan4{left:240px}}
+@media (max-width:420px){.chipfan .fan4{display:none}}
+.auth{min-height:calc(100vh - 34px)}
+.help{font-weight:500;color:var(--faint);font-size:11.5px;letter-spacing:0}
+label.f .err{font-weight:500;letter-spacing:0}
+.flash{padding:10px 14px;border-radius:10px;font-size:13px;border:1px solid var(--line);background:rgba(216,178,90,.08);color:var(--gold-hi)}
+.flash.success{border-color:rgba(99,190,144,.35);background:rgba(99,190,144,.08);color:#a8e3c4}
+.flash.error{border-color:rgba(228,106,95,.35);background:rgba(228,106,95,.08);color:#ffd1cb}
+.main>.stack:first-child{margin-bottom:16px}
+.qr{width:150px;height:150px;padding:0;display:grid;place-items:center;overflow:hidden}
+.qr svg{width:100%;height:100%;display:block}
+.secret{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:13px;color:var(--gold-hi);word-break:break-all}
+.codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;padding:14px 14px 14px 36px;margin:0;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--line);font-size:15px;color:var(--gold-hi)}
+.codes li::marker{color:var(--faint);font-size:11px}
+.nav .soon{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;color:var(--faint);font-weight:600;font-size:13.5px;white-space:nowrap;cursor:default}
+.nav .soon svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6}
+.nav .soon i{margin-left:auto;font-style:normal;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line-2);border-radius:5px;padding:1px 5px}
+.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+.minigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.mini{display:grid;justify-items:center;gap:5px;padding:10px 6px;border-radius:12px;border:1px solid var(--line-2);background:rgba(0,0,0,.2);min-width:0}
+.mini .mono{font-size:10.5px;color:var(--muted)}
+.tip{position:fixed;z-index:95;pointer-events:none;background:#1f1c25;border:1px solid var(--line);color:var(--text);padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5);white-space:nowrap}
+.chart [data-tip]{cursor:crosshair}
+.chart .hit:hover circle{opacity:1}
+@media (max-width:900px){
+  .rail-foot{display:flex;margin-top:0;margin-left:auto}
+  .rail-foot .who{display:none}
+  .nav .soon{display:none}
+}

@@ -1,0 +1,7 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign-in paused · King Flip{% endblock %}
+{% block form %}
+<div><div class="eyebrow">Security</div><h2 style="margin-top:6px;font-size:28px">Sign-in paused</h2></div>
+<p class="muted">Too many failed attempts for this collector tag from your network. Wait 15 minutes, then try again.</p>
+<a class="btn" href="{% url 'accounts:login' %}">Back to sign in</a>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "auth_base.html" %}
+{% block title %}Recovery codes · King Flip{% endblock %}
+{% block form %}
+{% if setup %}{% include "accounts/_stepper.html" %}{% endif %}
+<div><div class="eyebrow">{% if setup %}Step 3 of 3 · {% endif %}Recovery codes</div><h2 style="margin-top:6px;font-size:28px">Save your recovery codes</h2></div>
+<p class="muted" style="font-size:13px">If you lose your authenticator, each of these codes signs you in once. This is the only time they are shown. Store them somewhere safe and offline. Any older codes no longer work.</p>
+<ol class="codes mono" id="codes">{% for c in codes %}<li>{{ c }}</li>{% endfor %}</ol>
+<div class="row"><button class="btn sm" type="button" data-copy="codes">Copy codes</button><button class="btn sm" type="button" data-download="codes" data-filename="kingflip-recovery-codes.txt">Download .txt</button></div>
+<div class="note gold">King Flip staff will never ask you for these codes.</div>
+<a class="btn gold" href="{% url 'dashboard:home' %}">I saved them, open my dashboard</a>
+{% endblock %}

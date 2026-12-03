@@ -1,0 +1,17 @@
+{% extends "auth_base.html" %}
+{% block title %}Set up two-factor · King Flip{% endblock %}
+{% block form %}
+{% include "accounts/_stepper.html" %}
+<div><div class="eyebrow">Step 2 of 3 · Two-factor</div><h2 style="margin-top:6px;font-size:28px">Protect your account</h2></div>
+<p class="muted" style="font-size:13px">Two-factor sign-in is required for every King Flip account. Scan the code with an authenticator app such as 1Password, Google Authenticator, Authy or Bitwarden, then enter the 6-digit code it shows.</p>
+<div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:16px">
+  <div class="qr" aria-label="QR code for your authenticator app">{{ qr_svg|safe }}</div>
+  <div class="stack" style="gap:8px;min-width:0"><span class="faint" style="font-size:12px">Can't scan? Enter this setup key:</span><div class="mono secret">{% for g in secret_groups %}<span>{{ g }}</span> {% endfor %}</div><span class="faint" style="font-size:12px">Time-based, 6 digits, 30 seconds.</span></div>
+</div>
+<form method="post" class="stack" novalidate>
+  {% csrf_token %}
+  {% include "_field.html" with field=form.token %}
+  <button class="btn gold" type="submit">Turn on two-factor</button>
+</form>
+<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn ghost sm" type="submit">Sign out and finish later</button></form>
+{% endblock %}
