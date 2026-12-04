@@ -15,4 +15,6 @@ urlpatterns = [
     path(ADMIN_PATH, admin.site.urls),
     path("", include("dashboard.urls")),
     path("", include("accounts.urls")),
+    path("", include("wallets.urls")),
+    path("", include("payments.urls")),
 ]

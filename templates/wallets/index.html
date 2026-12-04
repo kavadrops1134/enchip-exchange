@@ -1,0 +1,51 @@
+{% extends "app_base.html" %}{% load static %}
+{% block title %}Wallet · King Flip{% endblock %}
+{% block main %}
+<div class="topbar"><div><div class="eyebrow">Wallet</div><h1 style="margin-top:6px">Your wallets</h1><p class="sub">Connect a web3 wallet you already use, such as MetaMask, Coinbase Wallet, Rabby or Brave. You prove it's yours by signing a free message in the wallet. King Flip only ever sees the public address.</p></div></div>
+
+<div class="banner info" style="border-radius:12px;margin-bottom:16px;justify-content:flex-start;text-align:left">Test networks only: {% for c in testnets %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}. Test tokens have no value. Main networks stay off until audits and legal review are done.</div>
+
+<div class="grid g2" style="margin-bottom:16px">
+  <div class="panel lit" id="wallet-connect" data-challenge-url="{% url 'wallets:challenge' %}" data-verify-url="{% url 'wallets:verify' %}" data-chains="{{ allowed_chain_ids }}" data-default-chain="{{ default_chain.hex_id }}" data-default-chain-name="{{ default_chain.name }}">
+    {% csrf_token %}
+    <div class="panel-h"><h3>Connect a wallet</h3><span class="pill neutral">{{ wallets|length }} of {{ max_wallets }} linked</span></div>
+    {% if at_limit %}
+      <p class="muted">You've linked the most wallets allowed. Disconnect one to add another.</p>
+    {% else %}
+      <noscript><p class="muted">Connecting a wallet needs JavaScript, because your wallet app talks to this page in the browser.</p></noscript>
+      <div class="stack" data-wallet-list><p class="muted" data-wallet-status>Looking for wallets in this browser…</p></div>
+      <ol class="faint" style="font-size:12.5px;margin:14px 0 0 18px;display:grid;gap:4px">
+        <li>Pick your wallet and approve the connection.</li>
+        <li>If asked, switch to {{ default_chain.name }}.</li>
+        <li>Sign the message. It is not a transaction and costs no gas.</li>
+      </ol>
+    {% endif %}
+  </div>
+  <div class="panel">
+    <div class="panel-h"><h3>What King Flip can and can't do</h3></div>
+    <div class="list">
+      <div class="it"><span class="pill good">Sees</span><span class="grow muted">Your public wallet address and which network it's on</span></div>
+      <div class="it"><span class="pill bad">Never</span><span class="grow muted">Asks for or stores your private key or seed phrase. Anyone who asks for those is a scammer.</span></div>
+      <div class="it"><span class="pill bad">Never</span><span class="grow muted">Moves funds without you approving each transaction in your own wallet</span></div>
+      <div class="it"><span class="pill neutral">You</span><span class="grow muted">Can disconnect at any time here, and also remove this site in your wallet's settings</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-h"><h3>Linked wallets</h3></div>
+  {% if wallets %}
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Address</th><th>Network</th><th>Linked (UTC)</th><th>Last signature</th><th></th></tr></thead>
+    <tbody>{% for w in wallets %}<tr>
+      <td class="mono" title="{{ w.checksum_address }}">{% if w.explorer_url %}<a href="{{ w.explorer_url }}" rel="noopener noreferrer" target="_blank">{{ w.checksum_address }}</a>{% else %}{{ w.checksum_address }}{% endif %}</td>
+      <td>{{ w.chain.name|default:w.chain_id }}</td>
+      <td class="num">{{ w.linked_at|date:"M j, Y H:i" }}</td>
+      <td class="num">{{ w.verified_at|date:"M j, H:i" }}</td>
+      <td style="text-align:right"><form method="post" action="{% url 'wallets:disconnect' w.pk %}">{% csrf_token %}<button class="btn danger sm" type="submit">Disconnect</button></form></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty">No wallet linked yet</div>{% endif %}
+</div>
+<script src="{% static 'js/wallet.js' %}" defer></script>
+{% endblock %}

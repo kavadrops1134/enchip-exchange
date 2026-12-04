@@ -33,3 +33,7 @@ label.f .err{font-weight:500;letter-spacing:0}
   .rail-foot .who{display:none}
   .nav .soon{display:none}
 }
+/* Phase 3: wallet and card pages */
+[data-wallet-list] .btn{justify-content:flex-start}
+[data-wallet-list] .btn img{border-radius:4px;flex:none}
+[data-wallet-list] p.err{color:#ffd1cb;font-size:13px}

@@ -110,6 +110,9 @@ class SecurityEvent(models.Model):
         RECOVERY_EMAIL_CHANGED = "recovery_email_changed", "Recovery email changed"
         LOGOUT = "logout", "Signed out"
         SESSION_EXPIRED = "session_expired", "Session expired"
+        WALLET_LINKED = "wallet_linked", "Wallet connected"
+        WALLET_UNLINKED = "wallet_unlinked", "Wallet disconnected"
+        WALLET_SIGNATURE_FAILED = "wallet_sig_failed", "Wallet signature rejected"
 
     user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="security_events")
     kind = models.CharField(max_length=32, choices=Kind.choices)
@@ -127,7 +130,13 @@ class SecurityEvent(models.Model):
 
     @property
     def is_warning(self):
-        return self.kind in {self.Kind.LOGIN_FAILED, self.Kind.LOCKED_OUT, self.Kind.OTP_FAILED, self.Kind.RECOVERY_USED}
+        return self.kind in {
+            self.Kind.LOGIN_FAILED,
+            self.Kind.LOCKED_OUT,
+            self.Kind.OTP_FAILED,
+            self.Kind.RECOVERY_USED,
+            self.Kind.WALLET_SIGNATURE_FAILED,
+        }
 
     def save(self, *args, **kwargs):
         if self.pk is not None:

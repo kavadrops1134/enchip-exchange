@@ -7,3 +7,5 @@ psycopg[binary]==3.3.9    # PostgreSQL driver
 segno==1.6.6              # QR code rendering for authenticator setup
 whitenoise==6.12.0        # static files in production
 gunicorn==27.0.1          # production WSGI server
+stripe==17.1.0            # card payments via Stripe Checkout (test mode only for now)
+eth-account==0.14.0       # verifies wallet signatures (recovers the signing address); never holds keys

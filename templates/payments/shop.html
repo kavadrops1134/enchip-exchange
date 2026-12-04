@@ -1,0 +1,39 @@
+{% extends "app_base.html" %}{% load kf %}
+{% block title %}Buy with card · King Flip{% endblock %}
+{% block main %}
+<div class="topbar"><div><div class="eyebrow">Buy with card</div><h1 style="margin-top:6px">Collectible chips and cases</h1><p class="sub">Pay with a debit or credit card on Stripe's secure checkout page. Card details are typed on Stripe, never on King Flip.</p></div></div>
+
+<div class="banner alert" style="border-radius:12px;margin-bottom:16px;justify-content:flex-start;text-align:left">TEST MODE · no real card is charged. Use Stripe's test card 4242 4242 4242 4242, any future date, any 3-digit CVC.</div>
+<div class="note gold" style="margin-bottom:16px">Card payments buy collectible chips and display cases only. King Flip game chips are always free, have no cash value and are never sold.</div>
+
+{% if request.GET.canceled %}<div class="flash" role="status" style="margin-bottom:16px">Checkout was cancelled. Nothing was charged.</div>{% endif %}
+{% if not enabled %}<div class="flash error" role="status" style="margin-bottom:16px">Card payments aren't switched on yet on this server (no Stripe test key is set).</div>{% endif %}
+
+<div class="minigrid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:16px">
+  {% for item in items %}
+  <div class="panel stack" style="justify-items:center;text-align:center">
+    {% chip_svg item.collection_key item.denom|default:1 96 %}
+    <div><span class="pill {% if item.kind == 'display_case' %}violet{% else %}neutral{% endif %}">{{ item.kind_label }}</span></div>
+    <h3>{{ item.name }}</h3>
+    <p class="muted" style="font-size:12.5px">{{ item.description }}</p>
+    <div class="num" style="font-size:22px;font-weight:700">${{ item.price|floatformat:2 }} <span class="faint" style="font-size:12px">USD {% guess "Placeholder price for testing. Real prices come from creators' listings in the marketplace phase." %}</span></div>
+    <form method="post" action="{% url 'payments:checkout' item.sku %}">{% csrf_token %}<button class="btn gold" type="submit" {% if not enabled %}disabled{% endif %}>Pay with card</button></form>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="panel">
+  <div class="panel-h"><h3>Your card orders</h3><span class="muted" style="font-size:12px">Test mode</span></div>
+  {% if orders %}
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>When (UTC)</th><th>Item</th><th>Amount</th><th>Status</th></tr></thead>
+    <tbody>{% for o in orders %}<tr>
+      <td class="num"><a href="{% url 'payments:order' o.ref %}">{{ o.created_at|date:"M j, H:i" }}</a></td>
+      <td>{{ o.item_name }}</td>
+      <td class="num">${{ o.amount|floatformat:2 }}</td>
+      <td><span class="pill {% if o.status == 'paid' %}good{% elif o.status == 'pending' %}neutral{% else %}warn{% endif %}">{{ o.get_status_display }}</span></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty">No card orders yet</div>{% endif %}
+</div>
+{% endblock %}

@@ -25,6 +25,7 @@ def home(request):
         "previous_login": last_login_event,
         "signed_in_at": session_times(request)[0],
         "nav": "dashboard",
+        "wallets": list(user.wallets.filter(disconnected_at__isnull=True)),
         "recent_warnings": user.security_events.filter(kind__in=["login_failed", "otp_failed", "locked_out"]).count(),
     }
     return render(request, "dashboard/home.html", ctx)
