@@ -105,7 +105,9 @@ class ContentSecurityPolicyMiddleware:
             "connect-src 'self'",
             "object-src 'none'",
             "base-uri 'none'",
-            "form-action 'self'",
+            # Card checkout posts to this site, which redirects to Stripe's
+            # hosted page; browsers check that redirect against form-action.
+            "form-action 'self' https://checkout.stripe.com",
             "frame-ancestors 'none'",
         ]
     )

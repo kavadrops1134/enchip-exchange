@@ -1,0 +1,16 @@
+{% extends "app_base.html" %}
+{% block title %}Order · King Flip{% endblock %}
+{% block main %}
+<div class="topbar"><div><div class="eyebrow">Card order · test mode</div><h1 style="margin-top:6px">{{ order.item_name }}</h1><p class="sub mono">Order {{ order.ref }}</p></div></div>
+<div class="panel" style="max-width:560px">
+  <div class="list">
+    <div class="it"><span class="grow">Status</span><span class="pill {% if order.status == 'paid' %}good{% elif order.status == 'pending' %}neutral{% else %}warn{% endif %}">{{ order.get_status_display }}</span></div>
+    <div class="it"><span class="grow">Amount</span><span class="num">${{ order.amount|floatformat:2 }} {{ order.currency|upper }}</span></div>
+    <div class="it"><span class="grow">Placed (UTC)</span><span class="num">{{ order.created_at|date:"M j, Y H:i" }}</span></div>
+    {% if order.paid_at %}<div class="it"><span class="grow">Paid (UTC)</span><span class="num">{{ order.paid_at|date:"M j, Y H:i" }}</span></div>{% endif %}
+  </div>
+  {% if order.status == 'pending' %}<p class="muted" style="margin-top:12px;font-size:13px">Waiting for Stripe to confirm the payment. Reload this page in a moment.</p>{% endif %}
+  <div class="note" style="margin-top:14px">This was a test payment. No real money moved. Delivery into your vault arrives with the marketplace and ledger phases.</div>
+  <a class="btn" style="margin-top:14px" href="{% url 'payments:shop' %}">Back to Buy with card</a>
+</div>
+{% endblock %}

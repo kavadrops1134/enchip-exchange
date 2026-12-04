@@ -25,9 +25,14 @@
     <p class="faint" style="font-size:11.5px;margin-top:6px">Past simulated sale prices only. Not a forecast or a guaranteed value. Hover a month for its value.</p>
   </div>
   <div class="panel">
-    <div class="panel-h"><h3>Wallet</h3><span class="pill neutral">Not connected</span></div>
-    <p class="muted" style="margin-bottom:14px">Wallet connection arrives in the next phase. You will connect your own wallet and sign each transaction there.</p>
-    <span class="btn" aria-disabled="true">Connect wallet · coming soon</span>
+    <div class="panel-h"><h3>Wallet</h3>{% if wallets %}<span class="pill good">{{ wallets|length }} connected</span>{% else %}<span class="pill neutral">Not connected</span>{% endif %}</div>
+    {% if wallets %}
+    <div class="list" style="margin-bottom:12px">{% for w in wallets %}<div class="it"><span class="grow mono" title="{{ w.checksum_address }}">{{ w.short_address }}</span><span class="faint" style="font-size:12px">{{ w.chain.name }}</span></div>{% endfor %}</div>
+    <a class="btn" href="{% url 'wallets:index' %}">Manage wallets</a>
+    {% else %}
+    <p class="muted" style="margin-bottom:14px">Connect your own wallet on a test network. You sign in your wallet; nothing is charged.</p>
+    <a class="btn gold" href="{% url 'wallets:index' %}">Connect wallet</a>
+    {% endif %}
     <div class="note" style="margin-top:16px">King Flip never stores private keys or seed phrases.</div>
     <h3 style="margin:18px 0 8px">Account security</h3>
     <div class="list">

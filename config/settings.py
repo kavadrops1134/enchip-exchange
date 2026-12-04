@@ -1,5 +1,6 @@
 """
-Django settings for the King Flip exchange (Phase 2: accounts, 2FA, dashboard).
+Django settings for the King Flip exchange (Phase 3: accounts, 2FA, dashboard,
+testnet wallet linking and Stripe test-mode card checkout).
 
 Everything secret or environment-specific comes from environment variables.
 See .env.example for the full list.
@@ -50,6 +51,8 @@ INSTALLED_APPS = [
     "axes",
     "accounts",
     "dashboard",
+    "wallets",
+    "payments",
 ]
 
 MIDDLEWARE = [
@@ -186,6 +189,29 @@ if not DEBUG:
     SECURE_HSTS_PRELOAD = False
     if env_bool("KF_BEHIND_PROXY", False):
         SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# ---------------------------------------------------------------- Wallets (Phase 3)
+# Collectors link a wallet by signing a one-time message in their own wallet.
+# Only test networks are accepted; the list lives in wallets/chains.py and
+# cannot be widened from the environment.
+KF_WALLET_CHALLENGE_SECONDS = 300
+KF_WALLET_MAX_PER_USER = 5
+
+# ---------------------------------------------------------------- Card payments (Phase 3)
+# Stripe Checkout in TEST MODE ONLY. A live key is refused at start-up: no real
+# card can be charged until the backend, audits and legal review are done.
+# Card payments buy collectible chips and display cases only, never game chips
+# (see payments/catalog.py and the database constraint on payments.Order).
+KF_STRIPE_SECRET_KEY = env("KF_STRIPE_SECRET_KEY", "").strip()
+KF_STRIPE_WEBHOOK_SECRET = env("KF_STRIPE_WEBHOOK_SECRET", "").strip()
+if KF_STRIPE_SECRET_KEY and not KF_STRIPE_SECRET_KEY.startswith(("sk_test_", "rk_test_")):
+    raise ImproperlyConfigured(
+        "KF_STRIPE_SECRET_KEY must be a Stripe TEST key (sk_test_... or rk_test_...). "
+        "Live keys are not allowed until audits and legal review are complete."
+    )
+if KF_STRIPE_WEBHOOK_SECRET and not KF_STRIPE_WEBHOOK_SECRET.startswith("whsec_"):
+    raise ImproperlyConfigured("KF_STRIPE_WEBHOOK_SECRET must start with whsec_.")
+KF_CARD_PAYMENTS_ENABLED = bool(KF_STRIPE_SECRET_KEY)
 
 # ---------------------------------------------------------------- i18n / static
 LANGUAGE_CODE = "en-us"
