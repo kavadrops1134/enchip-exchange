@@ -13,7 +13,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from accounts import audit
-from accounts.models import SecurityEvent
+from accounts.models import SecurityEvent, User
 
 from . import siwe
 from .chains import DEFAULT_CHAIN_ID, TESTNETS, get_testnet
@@ -110,10 +110,13 @@ def verify(request):
         existing.save(update_fields=["verified_at", "chain_id"])
         link = existing
     else:
-        if request.user.wallets.filter(disconnected_at__isnull=True).count() >= settings.KF_WALLET_MAX_PER_USER:
-            return _error(f"You can link up to {settings.KF_WALLET_MAX_PER_USER} wallets.")
         try:
             with transaction.atomic():
+                # Lock the collector's row so parallel requests (for example from
+                # two signed-in devices) can't both pass the limit check.
+                User.objects.select_for_update().get(pk=request.user.pk)
+                if request.user.wallets.filter(disconnected_at__isnull=True).count() >= settings.KF_WALLET_MAX_PER_USER:
+                    return _error(f"You can link up to {settings.KF_WALLET_MAX_PER_USER} wallets.")
                 link = WalletLink.objects.create(user=request.user, address=address, chain_id=pending["chain_id"])
         except IntegrityError:
             return _error("That wallet is already linked to another collector account.", status=409)

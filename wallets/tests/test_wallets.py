@@ -1,11 +1,13 @@
 import json
+import threading
 import time
 
-from django.test import TestCase
+from django.test import Client, TestCase, TransactionTestCase
 from django.urls import reverse
 from eth_account import Account
 from eth_account.messages import encode_defunct
 
+from accounts.middleware import AUTH_AT
 from accounts.models import SecurityEvent
 from accounts.tests.helpers import signed_in_user
 from wallets import chains
@@ -167,3 +169,46 @@ class WalletLinkTests(TestCase):
         signed_in_user(strict, tag="csrf.check", password="csrf-check-velvet-9")
         resp = strict.post(reverse("wallets:challenge"), json.dumps({"address": self.acct.address, "chainId": SEPOLIA}), content_type="application/json")
         self.assertEqual(resp.status_code, 403)
+
+
+class ConcurrentLimitTests(TransactionTestCase):
+    """Two devices finishing a link at the same moment must not exceed the limit."""
+
+    def test_parallel_verifies_respect_the_limit(self):
+        from django.db import connection
+
+        user = signed_in_user(self.client)
+        second = Client()
+        second.force_login(user)
+        # Mark the second session as 2FA-verified, like a real second device.
+        from django_otp.plugins.otp_totp.models import TOTPDevice
+
+        session = second.session
+        session["otp_device_id"] = TOTPDevice.objects.get(user=user).persistent_id
+        session[AUTH_AT] = time.time()
+        session.save()
+
+        a, b = Account.create(), Account.create()
+        sigs = []
+        for client, acct in [(self.client, a), (second, b)]:
+            msg = client.post(reverse("wallets:challenge"), json.dumps({"address": acct.address, "chainId": SEPOLIA}), content_type="application/json").json()["message"]
+            sigs.append((client, "0x" + acct.sign_message(encode_defunct(text=msg)).signature.hex().removeprefix("0x")))
+
+        barrier = threading.Barrier(2)
+        results = []
+
+        def run(client, sig):
+            barrier.wait()
+            try:
+                results.append(client.post(reverse("wallets:verify"), json.dumps({"signature": sig}), content_type="application/json").status_code)
+            finally:
+                connection.close()
+
+        with self.settings(KF_WALLET_MAX_PER_USER=1):
+            threads = [threading.Thread(target=run, args=s) for s in sigs]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+        self.assertEqual(sorted(results), [200, 400])
+        self.assertEqual(WalletLink.objects.filter(user=user, disconnected_at__isnull=True).count(), 1)
