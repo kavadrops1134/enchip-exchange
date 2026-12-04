@@ -24,6 +24,13 @@ class DashboardTests(TestCase):
         self.assertContains(resp, 'class="chart"', count=6)  # 5 price tabs + activity
         self.assertEqual(resp["Cache-Control"].count("no-store"), 1)
 
+    def test_failed_attempt_count_includes_wallet_signature_failures(self):
+        from accounts.models import SecurityEvent
+
+        SecurityEvent.objects.create(user=self.user, kind=SecurityEvent.Kind.WALLET_SIGNATURE_FAILED)
+        resp = self.client.get(reverse("dashboard:home"))
+        self.assertEqual(resp.context["recent_warnings"], 1)
+
     def test_root_redirects(self):
         self.assertRedirects(self.client.get("/"), reverse("dashboard:home"))
 
