@@ -1,0 +1,14 @@
+# Local PostgreSQL for development only.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: kingflip
+      POSTGRES_USER: kingflip
+      POSTGRES_PASSWORD: kingflip-dev
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

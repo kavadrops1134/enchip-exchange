@@ -1,0 +1,9 @@
+# Runtime dependencies. Pinned; update deliberately and re-run the tests.
+Django==5.2.20            # LTS, security support until April 2028
+django-otp==1.7.5         # TOTP and one-time recovery codes
+django-axes==9.1.0        # login brute-force lockout
+argon2-cffi==25.1.0       # Argon2id password hashing
+psycopg[binary]==3.3.9    # PostgreSQL driver
+segno==1.6.6              # QR code rendering for authenticator setup
+whitenoise==6.12.0        # static files in production
+gunicorn==27.0.1          # production WSGI server

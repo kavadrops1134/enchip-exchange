@@ -1,0 +1,62 @@
+{% extends "app_base.html" %}{% load kf %}
+{% block title %}Account security · King Flip{% endblock %}
+{% block main %}
+<div class="topbar"><div><div class="eyebrow">Account security</div><h1 style="margin-top:6px">Security settings</h1><p class="sub">{{ user.handle }} · member since {{ user.date_joined|date:"M j, Y" }}</p></div></div>
+
+<div class="grid g3" style="margin-bottom:16px">
+  <div class="panel lit stat"><div class="k">Two-factor</div><div class="v">{% if totp %}On{% else %}Off{% endif %}</div><div class="d">Authenticator app (TOTP), required for every sign-in</div></div>
+  <div class="panel stat"><div class="k">Recovery codes left</div><div class="v num">{{ codes_left }}<small>of 10</small></div><div class="d">{% if codes_left <= 3 %}<span style="color:var(--warn)">Running low. Generate a new set below.</span>{% else %}Each code signs you in once{% endif %}</div></div>
+  <div class="panel stat"><div class="k">This session</div><div class="v" style="font-size:20px">{% if signed_in_at %}{{ signed_in_at|date:"M j, H:i" }} UTC{% else %}—{% endif %}</div><div class="d">Ends after {{ session_idle_minutes }} min idle, or by {% if session_ends_at %}{{ session_ends_at|date:"M j, H:i" }} UTC{% else %}{{ session_max_hours }} h{% endif %} at the latest</div></div>
+</div>
+
+<div class="grid g2" style="margin-bottom:16px">
+  <div class="panel">
+    <div class="panel-h"><h3>Change password</h3></div>
+    <form method="post" action="{% url 'accounts:change_password' %}" class="stack" novalidate>
+      {% csrf_token %}
+      {% for e in password_form.non_field_errors %}<div class="err">{{ e }}</div>{% endfor %}
+      {% include "_field.html" with field=password_form.old_password %}
+      {% include "_field.html" with field=password_form.new_password1 %}
+      <div class="meter" aria-hidden="true"><i id="pw-meter" style="width:0"></i></div>
+      {% include "_field.html" with field=password_form.new_password2 %}
+      <div><button class="btn gold" type="submit">Change password</button></div>
+      <p class="faint" style="font-size:12px">At least 12 characters, not a common password. Changing it signs out every other session.</p>
+    </form>
+  </div>
+  <div class="stack" style="gap:16px">
+    <div class="panel">
+      <div class="panel-h"><h3>New recovery codes</h3></div>
+      <form method="post" action="{% url 'accounts:regenerate_codes' %}" class="stack" novalidate>
+        {% csrf_token %}
+        <p class="muted" style="font-size:13px">Replaces all of your current codes. Confirm with a code from your authenticator.</p>
+        {% include "_field.html" with field=regen_form.token %}
+        <div><button class="btn" type="submit">Generate new codes</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Recovery email</h3><span class="pill neutral">Not verified yet</span></div>
+      <form method="post" action="{% url 'accounts:change_recovery_email' %}" class="stack" novalidate>
+        {% csrf_token %}
+        {% include "_field.html" with field=email_form.recovery_email %}
+        <div><button class="btn" type="submit">Save</button></div>
+        <p class="faint" style="font-size:12px">Optional. Email verification and email-based recovery arrive with the mail service in a later phase {% guess "No email provider is connected yet, so the address is stored but not verified or used." %}</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-h"><h3>Recent security activity</h3><span class="muted" style="font-size:12px">Append-only audit log · last 15 events</span></div>
+  {% if events %}
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>When (UTC)</th><th>Event</th><th>IP address</th><th>Device</th></tr></thead>
+    <tbody>{% for e in events %}<tr>
+      <td class="num">{{ e.created_at|date:"M j, H:i:s" }}</td>
+      <td><span class="pill {% if e.is_warning %}warn{% else %}neutral{% endif %}">{{ e.get_kind_display }}</span>{% if e.detail %} <span class="faint" style="font-size:12px">{{ e.detail }}</span>{% endif %}</td>
+      <td class="mono">{{ e.ip_address|default:"—" }}</td>
+      <td class="faint ellip" style="max-width:280px" title="{{ e.user_agent }}">{{ e.user_agent|default:"—"|truncatechars:48 }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty">No activity yet</div>{% endif %}
+</div>
+{% endblock %}

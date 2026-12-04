@@ -1,0 +1,19 @@
+{% extends "auth_base.html" %}
+{% block title %}Create account · King Flip{% endblock %}
+{% block form %}
+{% include "accounts/_stepper.html" %}
+<div><div class="eyebrow">Step 1 of 3 · Identity</div><h2 style="margin-top:6px;font-size:28px">Claim your collector tag</h2></div>
+<form method="post" class="stack" novalidate>
+  {% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="err">{{ e }}</div>{% endfor %}
+  {% include "_field.html" with field=form.collector_tag %}
+  {% include "_field.html" with field=form.display_name %}
+  {% include "_field.html" with field=form.password1 %}
+  <div class="meter" aria-hidden="true"><i id="pw-meter" style="width:0"></i></div>
+  {% include "_field.html" with field=form.password2 %}
+  {% include "_field.html" with field=form.recovery_email %}
+  <div class="note gold">We will never ask for your wallet seed phrase or private keys, during recovery or at any other time.</div>
+  <button class="btn gold" type="submit">Continue to two-factor setup</button>
+</form>
+<p class="muted" style="font-size:13px">Already a member? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+{% endblock %}
